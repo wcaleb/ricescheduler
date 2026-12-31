@@ -1,0 +1,19 @@
+# Local virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Git & editor metadata
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+
+# Local secrets & scratch files
+.env
+.env.*
+*.log
