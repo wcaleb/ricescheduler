@@ -16,7 +16,6 @@ def make_url(semester, year):
     ''' Takes semester and year as strings, returns url to calendar '''
     baseurl = 'https://registrar.rice.edu/calendars/'
     url = baseurl + semester.lower() + '-semester-' + year
-    print(url)
     return url
 
 def date_formats():
