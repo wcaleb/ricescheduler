@@ -3,8 +3,11 @@
 import re, sys, urllib.request
 import arrow # http://crsmithdev.com/arrow/
 import pypandoc # https://github.com/bebraw/pypandoc
+import holidays
 from bs4 import BeautifulSoup
 from itertools import cycle
+
+HOLIDAYS=holidays.US()
 
 def locale():
     return arrow.locales.get_locale('en-us')
@@ -136,7 +139,7 @@ def sorted_classes(weekdays, first_day, last_day, no_classes):
     possible_classes = [d for d in semester if locale().day_name(d.isoweekday()) in weekdays]
     return possible_classes, no_classes
 
-def schedule(possible_classes, no_classes, show_no=None, fmt=None):
+def schedule(possible_classes, no_classes, show_no=None, fmt=None, show_hol=None):
     ''' Take lists of Arrow objects, return list of course meetings as strings '''
     course = []
     date_format = fmt if fmt else 'dddd, MMMM D, YYYY'
@@ -145,6 +148,8 @@ def schedule(possible_classes, no_classes, show_no=None, fmt=None):
             course.append(d.format(date_format))
         elif show_no:
             course.append(d.format(date_format) + ' - NO CLASS')
+    if show_hol:
+        course = [df + ' - ' + HOLIDAYS.get(arrow.get(df, date_format).date()) if arrow.get(df, date_format).date() in HOLIDAYS else df for df in course]
     return course
 
 def markdown(schedule, semester, year, templatedir):

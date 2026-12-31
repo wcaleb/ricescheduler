@@ -39,7 +39,9 @@ def results():
     url = make_url(semester, year)
     first_day, last_day, no_classes = parse_registrar_table(fetch_registrar_table(url))
     possible_classes, no_classes = sorted_classes(weekdays, first_day, last_day, no_classes)
-    course = schedule(possible_classes, no_classes, show_no=True, fmt=date_fmt) 
+    show_no = request.form['verbose'] == 'true'
+    show_hol = request.form['holidays'] == 'true'
+    course = schedule(possible_classes, no_classes, show_no=show_no, fmt=date_fmt, show_hol=show_hol) 
 
     if output_fmt == 'plain':
         return '<br/>'.join(course)
@@ -61,6 +63,7 @@ def classes():
     last_day = int(request.form['last-day'])
     weekdays = request.form.getlist('days')
     date_fmt = [b for (a, b) in date_formats() if a == request.form['format']][0]
+    show_hol = request.form['holidays'] == 'true'
 
     try:
         start_date = [arrow.get(year, start_month, start_day)]
@@ -73,7 +76,7 @@ def classes():
         return "The ending date you specified does not exist." 
 
     possible_classes, no_classes = sorted_classes(weekdays, start_date, last_date, no_classes=[])
-    course = schedule(possible_classes, no_classes, show_no=True, fmt=date_fmt) 
+    course = schedule(possible_classes, no_classes, show_no=True, fmt=date_fmt, show_hol=show_hol) 
     return '<br/>'.join(course)
 
 if __name__ == '__main__':
