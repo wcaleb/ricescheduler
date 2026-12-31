@@ -17,3 +17,6 @@ __pycache__/
 .env
 .env.*
 *.log
+
+# Command-line interface
+cli.py
