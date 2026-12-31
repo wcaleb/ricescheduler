@@ -1,30 +1,31 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import os
-from arrow import get
+import arrow
+from datetime import date
 from flask import Flask, render_template, request, url_for, send_file
 from tempfile import NamedTemporaryFile
 from ricescheduler import make_url, sorted_classes, schedule, output, date_formats, parse_registrar_table, fetch_registrar_table, locale
 
 app = Flask(__name__, static_url_path = "")
 
+MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+MONTH_TO_NUM = {name: i + 1 for i, name in enumerate(MONTHS)}
+CURRENT_YEAR = date.today().year
+
 @app.route('/')
 def form():
-    years = [str(y) for y in range(2009,2019)][::-1]
-    months = ['January', 'February', 'March', 'April', 'May',
-            'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    years = [str(y) for y in range(2009, CURRENT_YEAR + 2)][::-1]
     ddays = [str(d) for d in range(1,32)]
     formats = [t[0] for t in date_formats()]
-    return render_template('form_submit.html', years=years, months=months, ddays=ddays, formats=formats)
+    return render_template('form_submit.html', years=years, months=MONTHS, ddays=ddays, formats=formats)
 
 @app.route('/generic/', methods=['GET'])
 def generic():
-    years = [str(y) for y in range(2009,2019)][::-1]
-    months = ['January', 'February', 'March', 'April', 'May',
-            'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    years = [str(y) for y in range(2009, CURRENT_YEAR + 2)][::-1]
     ddays = [str(d) for d in range(1,32)]
     formats = [t[0] for t in date_formats()]
-    return render_template('form_submit_generic.html', years=years, months=months, ddays=ddays, formats=formats)
+    return render_template('form_submit_generic.html', years=years, months=MONTHS, ddays=ddays, formats=formats)
 
 @app.route('/results/', methods=['POST'])
 def results():
@@ -45,29 +46,29 @@ def results():
     else:
         suffix = '.' + output_fmt
         templatedir = os.path.dirname(os.path.abspath(__file__)) + '/templates'
-        tf = NamedTemporaryFile(suffix=suffix)
+        tf = NamedTemporaryFile(mode='w', suffix=suffix, delete=False, encoding='utf-8')
         output(course, semester, year, output_fmt, templatedir=templatedir, outfile=tf.name)
         filename = semester + year + 'Syllabus' + suffix
-        return send_file(tf.name, attachment_filename=filename, as_attachment=True)
+        return send_file(tf.name, download_name=filename, as_attachment=True)
 
 @app.route('/classes/', methods=['POST'])
 def classes():
 
     year = int(request.form['year'])
-    start_month = locale().month_number(request.form['start-month'])
+    start_month = MONTH_TO_NUM[request.form['start-month']]
     start_day = int(request.form['start-day'])
-    last_month = locale().month_number(request.form['last-month'])
+    last_month = MONTH_TO_NUM[request.form['last-month']]
     last_day = int(request.form['last-day'])
     weekdays = request.form.getlist('days')
     date_fmt = [b for (a, b) in date_formats() if a == request.form['format']][0]
 
     try:
-        start_date = [get(year, start_month, start_day)]
+        start_date = [arrow.get(year, start_month, start_day)]
     except:
         return "The starting date you specified does not exist." 
 
     try:
-        last_date = [get(year, last_month, last_day)]
+        last_date = [arrow.get(year, last_month, last_day)]
     except:
         return "The ending date you specified does not exist." 
 
