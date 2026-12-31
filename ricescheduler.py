@@ -142,14 +142,20 @@ def sorted_classes(weekdays, first_day, last_day, no_classes):
 def schedule(possible_classes, no_classes, show_no=None, fmt=None, show_hol=None):
     ''' Take lists of Arrow objects, return list of course meetings as strings '''
     course = []
+    cholidays = [d for d in possible_classes if d.date() in HOLIDAYS]
     date_format = fmt if fmt else 'dddd, MMMM D, YYYY'
+
     for d in possible_classes:
         if d not in no_classes:
-            course.append(d.format(date_format))
+           if show_hol and d in cholidays:
+               course.append(d.format(date_format) + ' - ' + HOLIDAYS.get(d.date()))
+           else:
+               course.append(d.format(date_format))
         elif show_no:
-            course.append(d.format(date_format) + ' - NO CLASS')
-    if show_hol:
-        course = [df + ' - ' + HOLIDAYS.get(arrow.get(df, date_format).date()) if arrow.get(df, date_format).date() in HOLIDAYS else df for df in course]
+           if show_hol and d in cholidays:
+               course.append(d.format(date_format) + ' - ' + HOLIDAYS.get(d.date()) + ' - NO CLASS')
+           else:
+               course.append(d.format(date_format) + ' - NO CLASS')
     return course
 
 def markdown(schedule, semester, year, templatedir):
