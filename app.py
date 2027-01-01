@@ -13,23 +13,23 @@ MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Augus
 MONTH_TO_NUM = {name: i + 1 for i, name in enumerate(MONTHS)}
 CURRENT_YEAR = date.today().year
 if date.today().month > 5:
-    DEFAULT_YEAR = CURRENT_YEAR + 2
-else:
     DEFAULT_YEAR = CURRENT_YEAR + 1
+else:
+    DEFAULT_YEAR = CURRENT_YEAR
 
 @app.route('/')
 def generic():
-    years = [str(y) for y in range(2009, DEFAULT_YEAR)][::-1]
+    years = [str(y) for y in range(2009, CURRENT_YEAR + 3)][::-1]
     ddays = [str(d) for d in range(1,32)]
     formats = [t[0] for t in date_formats()]
-    return render_template('form_submit_generic.html', years=years, months=MONTHS, ddays=ddays, formats=formats)
+    return render_template('form_submit_generic.html', years=years, months=MONTHS, ddays=ddays, formats=formats, defaultyear=str(DEFAULT_YEAR))
 
 @app.route('/rice/', methods=['GET'])
 def form():
-    years = [str(y) for y in range(2009, DEFAULT_YEAR)][::-1]
+    years = [str(y) for y in range(2009, CURRENT_YEAR + 3)][::-1]
     ddays = [str(d) for d in range(1,32)]
     formats = [t[0] for t in date_formats()]
-    return render_template('form_submit.html', years=years, months=MONTHS, ddays=ddays, formats=formats)
+    return render_template('form_submit.html', years=years, months=MONTHS, ddays=ddays, formats=formats, defaultyear=str(DEFAULT_YEAR))
 
 @app.route('/results/', methods=['POST'])
 def results():

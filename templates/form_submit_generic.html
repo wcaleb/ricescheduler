@@ -16,7 +16,11 @@
 
                   <select name="year" class="ck mb1 field">
                       {% for year in years %}
+                          {% if year == defaultyear %}
+                          <option value="{{year}}" selected>{{year}}</option>
+                          {% else %}
                           <option value="{{year}}">{{year}}</option>
+                          {% endif %}
                       {% endfor %}
                   </select>
 
